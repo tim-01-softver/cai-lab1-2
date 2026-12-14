@@ -37,11 +37,18 @@ if ($method === 'POST') {
         exit;
     }
 
+    // NOVO: polje author (ako nije poslato ili je prazno, upisuje se "Anonimno")
+    $author = isset($input['author']) ? trim($input['author']) : '';
+    if ($author === '') {
+        $author = 'Anonimno';
+    }
+
     $tasks = json_decode(file_get_contents($dataFile), true);
     $newTask = [
         'id' => time(),
         'title' => htmlspecialchars(trim($input['title']), ENT_QUOTES, 'UTF-8'),
-        'done' => false
+        'done' => false,
+        'author' => htmlspecialchars($author, ENT_QUOTES, 'UTF-8') // NOVO
     ];
 
     $tasks[] = $newTask;
