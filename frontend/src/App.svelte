@@ -1,9 +1,11 @@
+
 <script>
 	// U 2. vežbi zameniti ovaj URL adresom dobijenom sa Render-a
 	const API_URL = 'http://localhost:8000';
 
 	let tasks = $state([]);
 	let newTitle = $state('');
+	let author = $state('');
 	let loading = $state(true);
 	let errorMsg = $state('');
 
@@ -27,13 +29,14 @@
 			const res = await fetch(API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title: newTitle })
+				body: JSON.stringify({ title: newTitle, author: author })
 			});
 
 			if (res.ok) {
 				const created = await res.json();
 				tasks = [...tasks, created];
 				newTitle = '';
+				author = '';
 			}
 		} catch (err) {
 			errorMsg = 'Greška pri slanju zadatka!';
@@ -55,6 +58,12 @@
 			placeholder="Unesite novi zadatak..."
 			style="flex: 1; padding: 0.5rem;"
 		/>
+		<input
+			type="text"
+			bind:value={author}
+			placeholder="Autor"
+			style="flex: 1; padding: 0.5rem;"
+		/>
 		<button type="submit" style="padding: 0.5rem 1rem; cursor: pointer;">Dodaj</button>
 	</form>
 
@@ -69,6 +78,7 @@
 			{#each tasks as task (task.id)}
 				<li style="padding: 0.75rem; border-bottom: 1px solid #ddd;">
 					{task.done ? '✅' : '⏳'} {task.title}
+					<p style="margin: 0.25rem 0 0; color: #555;">Autor: {task.author || 'Anonimno'}</p>
 				</li>
 			{/each}
 		</ul>
